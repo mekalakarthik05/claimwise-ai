@@ -7,8 +7,10 @@ export const API_CONFIGURATION_ERROR =
     : "";
 const API_BASE_URL = (
   configuredApiBaseUrl ||
-  (import.meta.env.DEV ? "http://localhost:8000" : "")
-).replace(/\/$/, "");
+  (import.meta.env.DEV
+    ? "http://localhost:8000"
+    : "https://claimwise-ai-production.up.railway.app/")
+).replace(/\/+$/, "");
 
 export const api = axios.create({ baseURL: API_BASE_URL });
 
