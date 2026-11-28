@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "ratios": {
+    "train": 0.8,
+    "validation": 0.1,
+    "test": 0.09999999999999995
+  },
+  "counts": {
+    "train": 640,
+    "validation": 80,
+    "test": 80
+  },
+  "group_counts": {
+    "train": 80,
+    "validation": 10,
+    "test": 10
+  },
+  "task_counts": {
+    "train": {
+      "contradictory_evidence_identification": 80,
+      "evidence_policy_matching": 80,
+      "hospital_bill_understanding": 80,
+      "laboratory_result_extraction": 80,
+      "medical_diagnosis_extraction": 80,
+      "missing_information_detection": 80,
+      "policy_clause_interpretation": 80,
+      "structured_assessment_explanation": 80
+    },
+    "validation": {
+      "contradictory_evidence_identification": 10,
+      "evidence_policy_matching": 10,
+      "hospital_bill_understanding": 10,
+      "laboratory_result_extraction": 10,
+      "medical_diagnosis_extraction": 10,
+      "missing_information_detection": 10,
+      "policy_clause_interpretation": 10,
+      "structured_assessment_explanation": 10
+    },
+    "test": {
+      "contradictory_evidence_identification": 10,
+      "evidence_policy_matching": 10,
+      "hospital_bill_understanding": 10,
+      "laboratory_result_extraction": 10,
+      "medical_diagnosis_extraction": 10,
+      "missing_information_detection": 10,
+      "policy_clause_interpretation": 10,
+      "structured_assessment_explanation": 10
+    }
+  }
+}

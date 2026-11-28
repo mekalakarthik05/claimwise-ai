@@ -1,0 +1,8 @@
+# Optional, private-worker dependencies; never add these to backend requirements.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+pydantic>=2.10,<3
+torch>=2.4,<3
+accelerate>=1.2,<2
+transformers>=4.51,<5
+peft>=0.15,<1

@@ -1,0 +1,18 @@
+base_model: Qwen/Qwen3-1.7B
+# Supply an exact revision at runtime; no revision or license is asserted here.
+seed: 42
+quantization_4bit: true
+rank: 16
+alpha: 32
+dropout: 0.05
+micro_batch_size: 1
+gradient_accumulation_steps: 8
+sequence_length: 2048
+learning_rate: 0.0002
+epochs: 3
+bf16: true
+fp16: false
+gradient_checkpointing: true
+logging_steps: 10
+save_strategy: epoch
+save_total_limit: 3

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: claimwise-api
+    runtime: python
+    rootDir: backend
+    buildCommand: apt-get update && apt-get install -y tesseract-ocr && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CLAIMWISE_MODEL_ID
+        value: ClaimWise-SLM
+      - key: CLAIMWISE_MODEL_VERSION
+        sync: false
+      - key: CLAIMWISE_MODEL_ENDPOINT
+        sync: false
+      - key: CLAIMWISE_MODEL_API_KEY
+        sync: false
+      - key: CLAIMWISE_MODEL_TIMEOUT
+        value: "30"
+      - key: CLAIMWISE_MODEL_ENABLED
+        value: "false"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false

@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClaimWise-SLM synthetic instruction record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "group_id",
+    "document_id",
+    "task",
+    "instruction",
+    "input",
+    "output",
+    "provenance"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "group_id": { "type": "string", "minLength": 1 },
+    "document_id": { "type": "string", "minLength": 1 },
+    "task": {
+      "enum": [
+        "medical_diagnosis_extraction",
+        "laboratory_result_extraction",
+        "hospital_bill_understanding",
+        "policy_clause_interpretation",
+        "evidence_policy_matching",
+        "missing_information_detection",
+        "contradictory_evidence_identification",
+        "structured_assessment_explanation"
+      ]
+    },
+    "instruction": { "type": "string", "minLength": 1 },
+    "input": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "output": { "type": "object" },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "generator",
+        "generator_version",
+        "seed",
+        "scenario",
+        "no_real_data"
+      ],
+      "properties": {
+        "source": { "const": "synthetic" },
+        "generator": { "type": "string", "minLength": 1 },
+        "generator_version": { "type": "string", "minLength": 1 },
+        "seed": { "type": "integer" },
+        "scenario": { "type": "string", "minLength": 1 },
+        "no_real_data": { "const": true }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "task": { "const": "medical_diagnosis_extraction" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/medicalDiagnosis" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "laboratory_result_extraction" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/laboratoryResult" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "hospital_bill_understanding" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/hospitalBill" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "policy_clause_interpretation" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/policyInterpretation" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "evidence_policy_matching" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/evidenceMatch" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "missing_information_detection" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/missingInformation" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "contradictory_evidence_identification" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/contradictions" } } }
+    },
+    {
+      "if": { "properties": { "task": { "const": "structured_assessment_explanation" } } },
+      "then": { "properties": { "output": { "$ref": "#/$defs/assessmentExplanation" } } }
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_document", "source_page"],
+      "properties": {
+        "source_document": { "type": "string", "minLength": 1 },
+        "source_page": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "medicalDiagnosis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "findings", "abstained", "uncertainties"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["finding", "source_document", "source_page", "provenance", "uncertainty", "supporting_text"],
+            "properties": {
+              "finding": { "type": "string", "minLength": 1 },
+              "source_document": { "type": "string", "minLength": 1 },
+              "source_page": { "type": "integer", "minimum": 1 },
+              "provenance": { "const": "document_extracted" },
+              "uncertainty": { "type": "string" },
+              "supporting_text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "laboratoryResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "results", "abstained", "uncertainties"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["test_name", "measured_value", "unit", "source_document", "source_page", "provenance", "uncertainty", "supporting_text"],
+            "properties": {
+              "test_name": { "type": "string", "minLength": 1 },
+              "measured_value": { "type": "string", "minLength": 1 },
+              "unit": { "type": ["string", "null"] },
+              "source_document": { "type": "string", "minLength": 1 },
+              "source_page": { "type": "integer", "minimum": 1 },
+              "provenance": { "const": "document_extracted" },
+              "uncertainty": { "type": "string" },
+              "supporting_text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "hospitalBill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_type",
+        "source_document",
+        "invoice_number",
+        "hospital_name",
+        "patient_name",
+        "admission_date",
+        "discharge_date",
+        "line_items",
+        "total_amount",
+        "abstained",
+        "uncertainties"
+      ],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "source_document": { "type": "string", "minLength": 1 },
+        "invoice_number": { "type": ["string", "null"] },
+        "hospital_name": { "type": ["string", "null"] },
+        "patient_name": { "type": ["string", "null"] },
+        "admission_date": { "type": ["string", "null"] },
+        "discharge_date": { "type": ["string", "null"] },
+        "line_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["description", "quantity", "amount", "source_page", "supporting_text"],
+            "properties": {
+              "description": { "type": "string", "minLength": 1 },
+              "quantity": { "type": ["number", "null"] },
+              "amount": { "type": ["number", "null"], "minimum": 0 },
+              "source_page": { "type": "integer", "minimum": 1 },
+              "supporting_text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "total_amount": { "type": ["number", "null"], "minimum": 0 },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "policyInterpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "interpretations", "abstained", "uncertainties"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "interpretations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["clause_identifier", "exact_source_wording", "source_document", "source_page", "interpretation", "applicable_conditions", "uncertainties", "provenance"],
+            "properties": {
+              "clause_identifier": { "type": ["string", "null"] },
+              "exact_source_wording": { "type": "string", "minLength": 1 },
+              "source_document": { "type": "string", "minLength": 1 },
+              "source_page": { "type": "integer", "minimum": 1 },
+              "interpretation": { "type": "string", "minLength": 1 },
+              "applicable_conditions": { "type": "array", "items": { "type": "string" } },
+              "uncertainties": { "type": "array", "items": { "type": "string" } },
+              "provenance": { "const": "document_extracted" }
+            }
+          }
+        },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidenceMatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "matches", "abstained", "uncertainties"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["evidence_reference", "policy_clause_identifier", "status", "rationale", "uncertainties"],
+            "properties": {
+              "evidence_reference": { "$ref": "#/$defs/source" },
+              "policy_clause_identifier": { "type": ["string", "null"] },
+              "status": { "enum": ["supported", "not_supported", "uncertain"] },
+              "rationale": { "type": "string", "minLength": 1 },
+              "uncertainties": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "missingInformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "known_fields", "missing_fields", "abstained", "uncertainties"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "known_fields": { "type": "object" },
+        "missing_fields": { "type": "array", "items": { "type": "string" } },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "contradictions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "conflicts", "abstained", "uncertainties"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "claims", "sources", "explanation"],
+            "properties": {
+              "field": { "type": "string", "minLength": 1 },
+              "claims": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+              "sources": { "type": "array", "items": { "$ref": "#/$defs/source" }, "minItems": 2 },
+              "explanation": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "abstained": { "type": "boolean" },
+        "uncertainties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "assessmentExplanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_type", "summary", "eligibility_status", "reasons", "supporting_sources", "uncertainties", "abstained", "deterministic_calculation_required"],
+      "properties": {
+        "document_type": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "eligibility_status": { "enum": ["indicated", "not_indicated", "verification_required", "unknown"] },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "supporting_sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+        "uncertainties": { "type": "array", "items": { "type": "string" } },
+        "abstained": { "type": "boolean" },
+        "deterministic_calculation_required": { "const": true }
+      }
+    }
+  }
+}

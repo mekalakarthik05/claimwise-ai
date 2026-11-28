@@ -1,0 +1,61 @@
+# Environments and secrets — never commit real values
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+**/.venv/
+venv/
+
+# Node / Vite / TypeScript
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Local databases and generated data stores
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads, local storage and generated reports
+storage/
+backend/storage/
+uploads/
+reports/
+
+# Model checkpoints and large weights (publish only as approved release artifacts)
+model/checkpoints/
+model/outputs/
+model/runs/
+*.safetensors
+*.gguf
+*.ggml
+*.pt
+*.pth
+*.ckpt
+adapter_model.*
+wandb/
+
+# Logs
+*.log
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
